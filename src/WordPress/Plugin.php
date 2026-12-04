@@ -18,7 +18,12 @@ use Taxmod\Core\Import\Mail\ShopMailParser;
  */
 final class Plugin
 {
-    public const VERSION    = '0.0.9';
+    public const VERSION    = '0.0.10';
+    /**
+     * The oldest modeller this release stands on (U3, W1-07): the gate asks it and the notice names it, so the two cannot
+     * drift. A plain string — read before the modeller is loaded, it must name none of its classes (outage of 26.11.2026).
+     */
+    public const MIN_MODELLER = '0.2.237';
     /** The connection is set up in the configuration (D-1585): the modeller's right «configure». */
     public const CAPABILITY = \Taxmod\WordPress\Rights::CONFIGURE;
     public const TAB        = 'gls';
@@ -32,9 +37,13 @@ final class Plugin
 
             // The contract lives in the modeller; without it there is nothing to register with.
             // D-1501: the settings tab draws its fields with ListPage::field, which the modeller has from 0.2.174 on; the rights table from 0.2.237 (D-1585).
-            if (! interface_exists(\Taxmod\Core\Http\HttpTransport::class) || ! class_exists(\Taxmod\WordPress\Plugin::class, false) || version_compare(\Taxmod\WordPress\Plugin::VERSION, '0.2.237', '<')) {
+            if (! interface_exists(\Taxmod\Core\Http\HttpTransport::class) || ! class_exists(\Taxmod\WordPress\Plugin::class, false) || version_compare(\Taxmod\WordPress\Plugin::VERSION, self::MIN_MODELLER, '<')) {
                 add_action('admin_notices', static fn () => print '<div class="notice notice-warning"><p><strong>Taxmod GLS:</strong> '
-                    . esc_html__('needs the Taxonomy Modeller 0.2.237 or later and Taxmod Mail 0.6.0 or later.', 'taxapigls') . '</p></div>');
+                    . esc_html(sprintf(
+                        /* translators: %s: the oldest Taxonomy Modeller version this module runs with */
+                        __('needs the Taxonomy Modeller %s or later and Taxmod Mail 0.6.0 or later.', 'taxapigls'),
+                        self::MIN_MODELLER
+                    )) . '</p></div>');
 
                 return;
             }
