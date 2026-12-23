@@ -42,14 +42,14 @@ final class SettingsScreen
         $current = $this->access->environment();
         $environments = [Environment::Production->value => __('Production (real parcels)', 'taxapigls'), Environment::Sandbox->value => __('Sandbox (test data)', 'taxapigls')];
 
-        return $html . '<table class="form-table" role="presentation"><tbody>'
-            . '<tr><th scope="row"><label for="taxapigls-environment">' . esc_html__('Gateway', 'taxapigls') . '</label></th>'
-            . '<td>' . SelectMarkup::of('taxapigls_environment', $environments, $current->value, false, attributes: ['id' => 'taxapigls-environment']) . '</td></tr>'
-            . '<tr><th scope="row"><label for="taxapigls-client-key">' . esc_html__('Client key', 'taxapigls') . '</label></th>'
-            . '<td>' . ListPage::field(InputKind::Line, 'taxapigls_client_key', $this->access->clientKey(), ['id' => 'taxapigls-client-key', 'size' => 40]) . '</td></tr>'
-            . '<tr><th scope="row"><label for="taxapigls-client-secret">' . esc_html__('Client secret', 'taxapigls') . '</label></th>'
-            . '<td>' . ListPage::field(InputKind::Secret, 'taxapigls_client_secret', '', ['id' => 'taxapigls-client-secret', 'size' => 40, 'placeholder' => $this->access->hasStoredSecret() ? __('stored — leave empty to keep it', 'taxapigls') : '']) . '</td></tr>'
-            . '</tbody></table>' . $this->lastCheck();
+        return $html . ListPage::settings([
+            ['label' => __('Gateway', 'taxapigls'), 'for' => 'taxapigls-environment',
+                'control' => SelectMarkup::of('taxapigls_environment', $environments, $current->value, false, attributes: ['id' => 'taxapigls-environment'])],
+            ['label' => __('Client key', 'taxapigls'), 'for' => 'taxapigls-client-key',
+                'control' => ListPage::field(InputKind::Line, 'taxapigls_client_key', $this->access->clientKey(), ['id' => 'taxapigls-client-key', 'size' => 40])],
+            ['label' => __('Client secret', 'taxapigls'), 'for' => 'taxapigls-client-secret',
+                'control' => ListPage::field(InputKind::Secret, 'taxapigls_client_secret', '', ['id' => 'taxapigls-client-secret', 'size' => 40, 'placeholder' => $this->access->hasStoredSecret() ? __('stored — leave empty to keep it', 'taxapigls') : ''])],
+        ]) . $this->lastCheck();
     }
 
     /** The Settings part: today's calls against the budget. */
